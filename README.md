@@ -4,7 +4,15 @@ Multi-tenant B2B SaaS business management platform for small and medium-sized bu
 
 ## Status
 
-**Phase 0 (Alignment):** Documentation baseline aligned. Laravel has not been initialized yet.
+**Phase 0 (Initialization):** Laravel 13.48 React Starter Kit initialized with React 19, TypeScript, Inertia.js 3, Tailwind CSS 4, Vite, Pest 5, and PostgreSQL 18.6. Ready for Phase 1 review and approval (no business modules or business migrations implemented yet).
+
+## Local Setup
+
+Use Laragon PHP `8.4.27` and Node.js `24.22.2` (not XAMPP PHP `8.2.12`). Configure `.env` for PostgreSQL (`bizeon` dev DB) and `phpunit.xml` targets `bizeon_test`.
+
+- `npm run build` / `npm run dev` (use `npm.cmd` in Windows PowerShell if script execution policy blocks `npm.ps1`)
+- `npm run types:check`
+- `php vendor/bin/pest` (runs against PostgreSQL `bizeon_test`)
 
 ## Stack and Architecture
 
