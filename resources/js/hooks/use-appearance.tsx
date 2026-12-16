@@ -40,5 +40,9 @@ export function useAppearance(): UseAppearanceReturn {
         applyLightTheme();
     };
 
-    return { appearance, resolvedAppearance: 'light', updateAppearance } as const;
+    return {
+        appearance,
+        resolvedAppearance: 'light',
+        updateAppearance,
+    } as const;
 }
