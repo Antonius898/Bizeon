@@ -25,14 +25,15 @@
 - Success, warning, and danger colors must be semantic and not decorative.
 - Avoid excessive gradients, glassmorphism, heavy shadows, and unnecessary animation.
 
-Approved starting palette (validate exact WCAG contrast ratios before implementation, especially muted text on `#F8FAFC` and interactive borders):
+Approved starting palette (validated WCAG AA contrast ratios; `--muted-foreground` darkened to `#475569` and `--input` to `#738296` for >= 4.5:1 text on secondary `#F1F5F9` fills and >= 3.0:1 interactive borders):
 - Primary: `#4338CA`
 - Primary hover: `#3730A3`
 - App background: `#F8FAFC`
 - Surface: `#FFFFFF`
 - Text: `#0F172A`
-- Muted text: `#64748B`
-- Border: `#E2E8F0`
+- Muted text: `#475569` (adjusted from `#64748B` to pass >= 4.5:1 on `#F1F5F9` muted surfaces)
+- Divider border: `#E2E8F0`
+- Interactive input border: `#738296` (`3.92:1` on `#FFFFFF`)
 - Success: `#15803D`
 - Warning: `#B45309`
 - Danger: `#B91C1C`
@@ -50,8 +51,8 @@ Approved starting palette (validate exact WCAG contrast ratios before implementa
 ## 4. Layout
 
 ### Desktop
-- Fixed or collapsible left sidebar (showing only implemented modules).
-- Top bar displaying a **static workspace label** for single-workspace users (multi-workspace switcher deferred to Phase 6) and account menu. **Do not display notification controls or search controls unless implemented.**
+- Fixed or collapsible left sidebar (showing only implemented modules) containing the **static workspace label** for single-workspace users (with a quiet Create workspace link) or the **multi-workspace switcher** when a user has 2+ active workspaces (implemented early in Phase 1; originally scheduled for Phase 6), plus the account menu.
+- Top bar displaying the sidebar toggle trigger and breadcrumbs. **Do not display notification controls or search controls unless implemented.**
 - Main content with clear page title, supporting description, and primary action.
 - Dashboard cards arranged on a responsive grid (empty-state Overview in Phase 1; no fake metrics).
 - Tables should use consistent row height and aligned numeric columns.
@@ -112,8 +113,8 @@ Tenant sidebar under URL-scoped routes (`/w/{workspace:slug}/...`) — display *
 - Suppliers (Phase 4)
 - Finance (Phase 4)
 - Reports (Phase 5)
-- Team (Phase 6)
-- Settings (Phase 6)
+- Team (Phase 6 — full member management UI; backend role-update endpoint implemented early in Phase 1)
+- Settings (Phase 6 — dedicated settings page; owner profile edit dialog implemented early in Phase 1)
 
 Public marketing pages remain minimal until actual product claims, pricing, privacy policy, and terms are ready.
 

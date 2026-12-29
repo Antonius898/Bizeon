@@ -45,7 +45,7 @@ Error and edge states:
 2. Server verifies active workspace status and active membership for the signed-in user.
 3. Subsequent pages and mutations execute within that verified URL-scoped workspace context; client-provided `workspace_id` values are never trusted as authorization.
 4. Requests for resources belonging to another workspace return `404` where appropriate.
-5. For users with only one workspace, display a static workspace label. The multi-workspace switcher UI is deferred until Phase 6.
+5. For users with only one workspace, display a static workspace label (with a quiet Create workspace link). For users with 2+ active workspaces, a sidebar multi-workspace switcher (`POST /w/{workspace:slug}/switch`) was implemented early in Phase 1 (originally scheduled for Phase 6).
 
 ## 4. Product creation
 
@@ -143,8 +143,8 @@ Display **only modules that are actually implemented** in the current phase (no 
 - Suppliers (Phase 4)
 - Finance (Phase 4)
 - Reports (Phase 5)
-- Team (Phase 6)
-- Settings (Phase 6)
+- Team (Phase 6 — invitations and full member management UI; backend role-update endpoint implemented early in Phase 1)
+- Settings (Phase 6 — dedicated workspace settings page; owner profile edit dialog implemented early in Phase 1)
 
 ### Platform administration (Future / Post-MVP — not in MVP)
 Deferred until post-MVP SaaS operations.

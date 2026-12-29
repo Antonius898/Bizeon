@@ -137,7 +137,7 @@ Requirements:
 - Return `404` responses for resources belonging to another workspace where appropriate (avoiding ID existence disclosure).
 - Add composite unique constraints (e.g., `UNIQUE (workspace_id, id)`, partial `UNIQUE (workspace_id, sku)` when SKU is present) and **PostgreSQL composite foreign keys** `(workspace_id, <fk_id>) REFERENCES <parent>(workspace_id, id)` where appropriate.
 - Queued jobs and exports must explicitly carry and verify workspace context (and re-check actor membership/permission where applicable).
-- Defer the multi-workspace switcher UI until Phase 6; display a static workspace label for users with only one workspace.
+- Display a static workspace label for users with only one workspace; the sidebar multi-workspace switcher for users with 2+ active workspaces was implemented early in Phase 1 (originally scheduled for Phase 6) and enforces active membership on `POST /w/{workspace:slug}/switch`.
 - Keep platform administration separate from tenant roles as a future post-MVP capability (no platform admin console in MVP).
 - Test cross-tenant access against PostgreSQL for all resource endpoints, validations, jobs, and exports.
 - Consider PostgreSQL row-level security only as an additional defense later after connection-pooling review; it does not replace application authorization.

@@ -93,7 +93,7 @@ Core rules:
 8. Use PostgreSQL composite unique constraints and composite foreign keys where appropriate to strengthen tenant data integrity.
 9. Return `404` responses for resources belonging to another workspace where appropriate.
 10. Queued jobs and exports must explicitly carry and verify workspace context.
-11. The workspace switcher is deferred to Phase 6; display a static workspace label for users with only one workspace.
+11. Display a static workspace label for users with only one workspace; when a user belongs to 2+ active workspaces, an interactive multi-workspace switcher in the sidebar is implemented early in Phase 1 (originally scheduled for Phase 6) with verified server-side switching (`POST /w/{workspace:slug}/switch`).
 
 Platform administration is kept separate from tenant roles and is documented as a future post-MVP capability (no platform admin console in MVP).
 
@@ -135,7 +135,7 @@ Platform administration is kept separate from tenant roles and is documented as 
 - Use PostgreSQL as the primary database and migrations for all schema changes.
 - Use **UUIDv7** stored in native PostgreSQL `UUID` columns for primary keys.
 - Use `NUMERIC(19,4)` for monetary values and fractional inventory/line quantities. Never use floating-point values for financial calculations.
-- Each workspace has one `default_currency`; MVP transactions use that currency (no multi-currency accounting or FX conversion in MVP).
+- Each workspace has one `default_currency`; MVP transactions use that currency (no multi-currency accounting or FX conversion in MVP). Currency validation currently uses a **provisional** ICU ISO 4217 filter excluding synthetic/metal codes pending a finalized launch allowlist.
 - **Tax calculation is deferred in MVP.** Do not imply jurisdiction-specific tax compliance.
 - SKU is optional; when provided, enforce uniqueness within its workspace.
 - **Negative stock is not allowed in MVP.** Use cached `stock_balances` together with immutable `stock_movements`, updated atomically inside concurrency-safe transactions.
@@ -261,12 +261,12 @@ Always consult the relevant documentation before implementing a feature.
 Follow the standardized roadmap defined in `docs/DEVELOPMENT_ROADMAP.md`:
 
 - **Phase 0 – Alignment:** Finalize documentation, commit documentation baseline, verify local development environment.
-- **Phase 1 – Foundation & Tenancy:** Laravel initialization, authentication, workspace creation and onboarding, URL-scoped workspace middleware, Owner/Manager/Staff roles, authorization and audit logging, application shell, and empty-state dashboard without fake metrics.
+- **Phase 1 – Foundation & Tenancy:** Laravel initialization, authentication, workspace creation and onboarding, URL-scoped workspace middleware, Owner/Manager/Staff roles, authorization and audit logging, application shell, and empty-state dashboard without fake metrics. *(Implemented early ahead of the original Phase 6 schedule: multi-workspace switcher for users with 2+ active workspaces, owner workspace profile edit endpoint `PATCH /w/{workspace:slug}/settings` with dialog, and backend role-update endpoint `PATCH /w/{workspace:slug}/memberships/{membership}/role`.)*
 - **Phase 2 – Catalog & Inventory:** Categories and products, stock balances and immutable stock movements, opening stock, stock-in/out/adjustments, search, filtering, and pagination.
 - **Phase 3 – Sales & Payments:** Sales and sale items, invoice numbering, payments, idempotency, draft/confirmation/partial payment/paid/void/refund workflows, and transactional inventory updates.
 - **Phase 4 – Contacts & Basic Finance:** Customers and suppliers, income and expenses, financial history, and reversal workflows.
 - **Phase 5 – Dashboard & Reports:** Real KPI metrics, sales trends, best-selling products, low-stock information, sales/inventory/income/expense reports, and CSV exports.
-- **Phase 6 – Team Management:** Team invitations, member management, role changes, workspace settings, and multi-workspace switcher when applicable.
+- **Phase 6 – Team Management:** Team invitations, full member management UI, dedicated workspace settings pages, and any remaining role/switcher polish. *(Core backend role updates, owner profile editing, and multi-workspace switching were implemented early in Phase 1.)*
 - **Phase 7 – Hardening & Pilot Readiness:** Security review, tenant isolation testing, performance review, accessibility and responsive testing, backup and restore verification, and Anti-Slop Delivery Gate.
 - **Post-MVP:** SaaS subscription billing, platform administration, multi-branch support, purchase orders, multi-currency FX, PDF and XLSX exports, and other advanced capabilities.
 

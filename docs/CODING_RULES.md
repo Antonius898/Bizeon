@@ -85,7 +85,7 @@ For small, low-risk changes, keep the plan concise. For schema, authentication, 
 - Handle loading, validation, empty, permission, and server-error states.
 - Do not hardcode business calculations that should be authoritative on the server.
 - Never show non-functional buttons, dead navigation links, fake dashboard metrics, unimplemented notification controls, or unbuilt modules.
-- Display a static workspace label for single-workspace users (workspace switcher deferred to Phase 6).
+- Display a static workspace label for single-workspace users; a sidebar multi-workspace switcher for users with 2+ active workspaces was implemented early in Phase 1 (originally scheduled for Phase 6).
 - Use accessible labels, semantic elements, keyboard support, visible focus, and validated contrast.
 - Avoid large components that combine data fetching, business rules, and presentation.
 - Keep design tokens centralized and follow `docs/UI_DESIGN_GUIDELINES.md`.

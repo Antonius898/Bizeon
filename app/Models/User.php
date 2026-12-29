@@ -2,11 +2,18 @@
 
 namespace App\Models;
 
+use App\Domain\Workspaces\Enums\MembershipStatus;
+use App\Domain\Workspaces\Enums\WorkspaceStatus;
+use App\Domain\Workspaces\Models\Workspace;
+use App\Domain\Workspaces\Models\WorkspaceMembership;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -46,5 +53,42 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * @return HasMany<WorkspaceMembership, $this>
+     */
+    public function workspaceMemberships(): HasMany
+    {
+        return $this->hasMany(WorkspaceMembership::class);
+    }
+
+    /**
+     * @return HasMany<WorkspaceMembership, $this>
+     */
+    public function activeWorkspaceMemberships(): HasMany
+    {
+        return $this->hasMany(WorkspaceMembership::class)
+            ->where('status', MembershipStatus::Active->value);
+    }
+
+    /**
+     * @return BelongsToMany<Workspace, $this, Pivot>
+     */
+    public function workspaces(): BelongsToMany
+    {
+        return $this->belongsToMany(Workspace::class, 'workspace_memberships')
+            ->withPivot(['id', 'role', 'status', 'joined_at'])
+            ->withTimestamps();
+    }
+
+    /**
+     * @return BelongsToMany<Workspace, $this, Pivot>
+     */
+    public function activeWorkspaces(): BelongsToMany
+    {
+        return $this->workspaces()
+            ->where('workspaces.status', WorkspaceStatus::Active->value)
+            ->wherePivot('status', MembershipStatus::Active->value);
     }
 }

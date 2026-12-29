@@ -6,7 +6,7 @@
 
 ## 1. Conventions
 
-- **Primary keys:** **UUIDv7** stored in native PostgreSQL `UUID` columns (`id UUID PRIMARY KEY`).
+- **Primary keys:** **UUIDv7** stored in native PostgreSQL `UUID` columns (`id UUID PRIMARY KEY`) for all Bizeon domain tables. (`users.id` uses `BIGINT` as initialized by Laravel's Starter Kit authentication and passkey migrations in Phase 0.)
 - **Timestamps:** `created_at`, `updated_at` (`TIMESTAMPTZ`); store UTC and render in the workspace timezone.
 - **Tenant-owned tables:** Include non-null `workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT`.
 - **Composite tenant integrity:** Tenant-owned parent tables expose `UNIQUE (workspace_id, id)` so child tables enforce same-workspace references using PostgreSQL composite foreign keys `(workspace_id, <parent_id>) REFERENCES <parent>(workspace_id, id) ON DELETE RESTRICT`.
@@ -41,7 +41,7 @@ workspaces --< audit_logs
 ## 3. MVP tables
 
 ### users
-- `id` UUID (UUIDv7, PK)
+- `id` `BIGINT` (PK, auto-increment from Phase 0 Laravel Starter Kit)
 - `name`
 - `email` (unique, normalized lowercase)
 - `password`
@@ -66,7 +66,7 @@ workspaces --< audit_logs
 ### workspace_memberships
 - `id` UUID (UUIDv7, PK)
 - `workspace_id` UUID (FK -> `workspaces.id`, `ON DELETE RESTRICT`)
-- `user_id` UUID (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `user_id` `BIGINT` (FK -> `users.id`, `ON DELETE RESTRICT`)
 - `role` (`owner`, `manager`, `staff`) — MVP authorization source (no Spatie Laravel Permission)
 - `status` (`invited`, `active`, `suspended`)
 - `joined_at` (nullable `TIMESTAMPTZ`)
@@ -82,7 +82,7 @@ workspaces --< audit_logs
 - `token_hash` (unique; never store raw invitation token)
 - `expires_at` (`TIMESTAMPTZ`)
 - `accepted_at` (nullable `TIMESTAMPTZ`)
-- `invited_by_user_id` UUID (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `invited_by_user_id` `BIGINT` (FK -> `users.id`, `ON DELETE RESTRICT`)
 - timestamps
 
 ### invoice_sequences
@@ -146,7 +146,7 @@ Immutable, append-only inventory ledger.
 - `reference_type` (nullable; allow-listed source type, e.g. `sale`, `sale_refund`)
 - `reference_id` UUID (nullable)
 - `reason` (nullable; required for manual adjustments and reversals)
-- `created_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `created_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - `occurred_at` (`TIMESTAMPTZ`) NOT NULL
 - `created_at` (`TIMESTAMPTZ`) NOT NULL
 - Composite FK: `(workspace_id, product_id) -> products(workspace_id, id)` (`ON DELETE RESTRICT`)
@@ -189,10 +189,10 @@ Immutable, append-only inventory ledger.
 - `currency` `CHAR(3)` NOT NULL (must equal workspace `default_currency` in MVP)
 - `sale_date` `DATE` NOT NULL
 - `notes` (nullable)
-- `created_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `created_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - `confirmed_at` (nullable `TIMESTAMPTZ`)
 - `voided_at` (nullable `TIMESTAMPTZ`)
-- `voided_by_user_id` UUID (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
+- `voided_by_user_id` `BIGINT` (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
 - `void_reason` (nullable `TEXT`)
 - timestamps
 - Unique: `(workspace_id, id)`
@@ -233,9 +233,9 @@ Records customer payments applied strictly against a sale in MVP (standalone non
 - `status` (`pending`, `completed`, `failed`, `voided`)
 - `reference` (nullable)
 - `paid_at` (nullable `TIMESTAMPTZ`)
-- `recorded_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `recorded_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - `voided_at` (nullable `TIMESTAMPTZ`)
-- `voided_by_user_id` UUID (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
+- `voided_by_user_id` `BIGINT` (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
 - `void_reason` (nullable `TEXT`)
 - timestamps
 - Unique: `(workspace_id, id)`
@@ -261,7 +261,7 @@ Immutable compensating records for full or partial refunds against a confirmed/p
 - `reference` (nullable)
 - `reason` `TEXT` NOT NULL
 - `restock_items` boolean NOT NULL DEFAULT `false`
-- `refunded_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `refunded_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - `refunded_at` (`TIMESTAMPTZ`) NOT NULL
 - `created_at` (`TIMESTAMPTZ`) NOT NULL
 - Unique: `(workspace_id, id)`
@@ -299,10 +299,10 @@ Tracks per-line quantities and amounts refunded (and whether stock was returned)
 - `reference` (nullable)
 - `status` (`posted`, `voided`) NOT NULL DEFAULT `'posted'`
 - `voided_at` (nullable `TIMESTAMPTZ`)
-- `voided_by_user_id` UUID (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
+- `voided_by_user_id` `BIGINT` (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
 - `void_reason` (nullable `TEXT`)
 - `reversal_of_id` UUID (nullable; links a correcting entry to a prior voided entry)
-- `created_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `created_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - timestamps
 - Unique: `(workspace_id, id)`
 - Composite FK: `(workspace_id, category_id) -> categories(workspace_id, id)` (`ON DELETE RESTRICT`)
@@ -322,10 +322,10 @@ Records standalone non-sale income only. Sales payments live strictly in `paymen
 - `reference` (nullable)
 - `status` (`posted`, `voided`) NOT NULL DEFAULT `'posted'`
 - `voided_at` (nullable `TIMESTAMPTZ`)
-- `voided_by_user_id` UUID (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
+- `voided_by_user_id` `BIGINT` (nullable FK -> `users.id`, `ON DELETE RESTRICT`)
 - `void_reason` (nullable `TEXT`)
 - `reversal_of_id` UUID (nullable; links a correcting entry to a prior voided entry)
-- `created_by_user_id` UUID NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
+- `created_by_user_id` `BIGINT` NOT NULL (FK -> `users.id`, `ON DELETE RESTRICT`)
 - timestamps
 - Unique: `(workspace_id, id)`
 - Composite FK: `(workspace_id, category_id) -> categories(workspace_id, id)` (`ON DELETE RESTRICT`)
@@ -333,10 +333,10 @@ Records standalone non-sale income only. Sales payments live strictly in `paymen
 - Composite FK: `(workspace_id, reversal_of_id) -> income_entries(workspace_id, id)` (`ON DELETE RESTRICT`)
 
 ### audit_logs
-Append-only workspace activity log (no `updated_at`; restrict update/delete in application code).
+Append-only workspace activity log (no `updated_at`; restrict update/delete in application code via Eloquent `updating`/`deleting` model events — bulk query builder updates/deletes and raw `DB::table()` mutations bypass model events and must not be used).
 - `id` UUID (UUIDv7, PK)
 - `workspace_id` UUID NOT NULL (FK -> `workspaces.id`, `ON DELETE RESTRICT`)
-- `actor_user_id` UUID (nullable FK -> `users.id`, `ON DELETE RESTRICT` for system events)
+- `actor_user_id` `BIGINT` (nullable FK -> `users.id`, `ON DELETE RESTRICT` for system events)
 - `action`
 - `subject_type` (allow-listed entity key)
 - `subject_id` UUID
@@ -425,7 +425,7 @@ Validate index choices with actual PostgreSQL query plans as data grows.
 ## 9. Resolved decisions and remaining open items
 
 **Resolved (standardized above):**
-- Primary keys: UUIDv7 in native PostgreSQL `UUID` columns.
+- Primary keys: UUIDv7 in native PostgreSQL `UUID` columns across Bizeon domain tables (`users.id` remains `BIGINT` from Phase 0 Starter Kit).
 - Currency: Single `default_currency` per workspace in MVP.
 - Tax: Deferred in MVP.
 - Quantities: Fractional `NUMERIC(19,4)`.

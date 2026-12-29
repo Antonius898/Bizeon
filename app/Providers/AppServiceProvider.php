@@ -2,9 +2,15 @@
 
 namespace App\Providers;
 
+use App\Domain\Workspaces\Models\Workspace;
+use App\Domain\Workspaces\Models\WorkspaceMembership;
+use App\Domain\Workspaces\Policies\WorkspaceMembershipPolicy;
+use App\Domain\Workspaces\Policies\WorkspacePolicy;
+use App\Domain\Workspaces\Support\WorkspaceContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -15,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped(WorkspaceContext::class, static fn (): WorkspaceContext => new WorkspaceContext);
     }
 
     /**
@@ -24,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        Gate::policy(Workspace::class, WorkspacePolicy::class);
+        Gate::policy(WorkspaceMembership::class, WorkspaceMembershipPolicy::class);
     }
 
     /**

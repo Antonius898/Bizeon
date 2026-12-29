@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Domain\Workspaces\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,15 +49,40 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's profile.
+     * Delete the user's profile when no protected workspace records reference it.
      */
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
     {
+        /** @var User $user */
         $user = $request->user();
 
-        Auth::logout();
+        try {
+            DB::transaction(function () use ($user): void {
+                $lockedUser = User::query()
+                    ->where('id', $user->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
-        $user->delete();
+                if ($lockedUser->workspaceMemberships()->exists()
+                    || AuditLog::query()->where('actor_user_id', $lockedUser->id)->exists()) {
+                    throw ValidationException::withMessages([
+                        'account' => 'This account cannot be deleted while it is linked to workspace memberships or audit history.',
+                    ]);
+                }
+
+                $lockedUser->delete();
+            });
+        } catch (QueryException $exception) {
+            if ($exception->getCode() === '23503') {
+                throw ValidationException::withMessages([
+                    'account' => 'This account cannot be deleted while it is linked to workspace memberships or audit history.',
+                ]);
+            }
+
+            throw $exception;
+        }
+
+        Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

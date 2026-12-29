@@ -59,7 +59,11 @@ export default function DeleteUser() {
                             options={{
                                 preserveScroll: true,
                             }}
-                            onError={() => passwordInput.current?.focus()}
+                            onError={(formErrors) => {
+                                if (formErrors.password) {
+                                    passwordInput.current?.focus();
+                                }
+                            }}
                             resetOnSuccess
                             className="space-y-6"
                         >
@@ -79,9 +83,31 @@ export default function DeleteUser() {
                                             ref={passwordInput}
                                             placeholder="Password"
                                             autoComplete="current-password"
+                                            aria-invalid={Boolean(
+                                                errors.password,
+                                            )}
+                                            aria-describedby={
+                                                errors.password
+                                                    ? 'delete-account-password-error'
+                                                    : undefined
+                                            }
                                         />
 
-                                        <InputError message={errors.password} />
+                                        <InputError
+                                            id="delete-account-password-error"
+                                            message={errors.password}
+                                        />
+                                        <InputError
+                                            role="alert"
+                                            message={
+                                                (
+                                                    errors as Record<
+                                                        string,
+                                                        string | undefined
+                                                    >
+                                                ).account
+                                            }
+                                        />
                                     </div>
 
                                     <DialogFooter className="gap-2">

@@ -33,8 +33,9 @@ Deliverables:
 - URL-scoped workspace middleware (`/w/{workspace:slug}/...`) verifying active workspace and active membership.
 - Owner, Manager, and Staff roles (`workspace_memberships.role`).
 - Authorization via Laravel Policies and append-only audit logging (`audit_logs`).
-- Base application shell (light-only theme, `ENERGY: 1 / RHYTHM: 1 / MOTION: 1`, static workspace label, no dead links or notification icons).
+- Base application shell (light-only theme, `ENERGY: 1 / RHYTHM: 1 / MOTION: 1`, static workspace label for single-workspace users, no dead links or notification icons).
 - Empty-state dashboard without fake metrics.
+- *Early Phase 1 implementations (originally scheduled in Phase 6):* multi-workspace switcher in the sidebar for users with 2+ active workspaces (`POST /w/{workspace:slug}/switch`), owner profile edit dialog (`PATCH /w/{workspace:slug}/settings`), and backend role-update endpoint (`PATCH /w/{workspace:slug}/memberships/{membership}/role`).
 
 Exit criteria:
 - User can register, create a workspace, and access only authorized workspace data.
@@ -92,9 +93,9 @@ Exit criteria:
 ### Phase 6 – Team Management
 Deliverables:
 - Team invitations (`token_hash`, expiry, verified-email binding).
-- Member management and role changes (last-owner protection).
-- Workspace settings.
-- Multi-workspace switcher when applicable (users with multiple active memberships).
+- Full member management UI and role-change workflows (last-owner protection; core backend role-update endpoint implemented early in Phase 1).
+- Dedicated workspace settings page (owner profile edit dialog implemented early in Phase 1).
+- Multi-workspace switcher polish (sidebar switcher for 2+ active workspaces implemented early in Phase 1).
 
 Exit criteria:
 - Invitation security and role-change audit trails pass automated tests.

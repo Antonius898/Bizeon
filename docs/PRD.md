@@ -63,7 +63,7 @@ Owner-operated and small teams in retail, wholesale, and service businesses that
 - Create a business workspace during onboarding.
 - Capture business name, country, single `default_currency`, timezone, locale, and business type.
 - Resolve workspace context via URL-scoped routes (e.g., `/w/{workspace:slug}/dashboard`).
-- Support multiple workspace memberships in the data model from Phase 1; defer the multi-workspace switcher UI until Phase 6 (display a static workspace label for users with only one workspace).
+- Support multiple workspace memberships in the data model from Phase 1. Display a static workspace label for users with one workspace; a sidebar multi-workspace switcher for users with 2+ active workspaces was implemented early in Phase 1 (originally scheduled for Phase 6).
 - Team member invitations by email are scheduled for Phase 6.
 
 ### 5.2 Dashboard
@@ -120,7 +120,7 @@ Owner-operated and small teams in retail, wholesale, and service businesses that
 ### 5.8 Team, roles, and settings
 - Workspace roles: Owner, Manager, Staff (`workspace_memberships.role`).
 - Enforce permissions on the server using Laravel Policies (do not install Spatie Laravel Permission unless future requirements justify it).
-- Allow owners to manage workspace profile and team membership (Phase 6 UI; core role enforcement starts in Phase 1).
+- Allow owners to manage workspace profile and team membership (invitations and full team management UI remain scheduled for Phase 6; core role enforcement, owner profile edit dialog, and backend role-update endpoint were implemented early in Phase 1).
 - Keep platform administration strictly separate from tenant roles as a future post-MVP capability (no platform admin console in MVP).
 - Record important administrative and financial actions in an append-only audit log.
 
@@ -202,7 +202,7 @@ Set numeric targets only after baseline pilot data exists.
 ## 11. Open decisions
 
 - Final domain name and branding assets.
-- Countries and supported `default_currency` list at launch.
+- Countries and supported `default_currency` list at launch (Phase 1 currently uses a provisional ICU ISO 4217 validation excluding known synthetic/metal codes).
 - Subscription pricing and trial structure (post-MVP).
 - Payment provider(s) based on launch geography (post-MVP).
 - Tax calculation scope and jurisdiction rules if introduced post-MVP.
